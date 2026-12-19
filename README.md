@@ -1,6 +1,6 @@
 # Portfólio — Lucas Marques da Silva
 
-> **Em desenvolvimento:** esta versão personalizada ainda não foi testada.
+> **Em desenvolvimento:** teste local básico com Java 25 e Maven 3.9.6: a página e os projetos carregaram; o formulário retornou sucesso com dados fictícios.
 > O banco H2 é persistente: editar `data.sql` não substitui registros já existentes. A configuração atual é para desenvolvimento local e precisa de revisão antes de publicar.
 
 
