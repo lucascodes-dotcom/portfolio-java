@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucas Marques da Silva | Portfólio</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <span class="logo">Lucas<span class="accent">.</span>dev</span>
+            <nav>
+                <a href="#sobre">Sobre</a>
+                <a href="#skills">Skills</a>
+                <a href="#projetos">Projetos</a>
+                <a href="#contato">Contato</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero" id="sobre">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <p class="hello">Olá, eu sou</p>
+                <h1>Lucas Marques da Silva</h1>
+                <h2 class="role">Estudante de Análise e Desenvolvimento de Sistemas</h2>
+                <p class="bio">
+                    Sou estudante de Análise e Desenvolvimento de Sistemas com interesse em programação,
+                    tecnologia e desenvolvimento de software. Atualmente estou desenvolvendo um projeto de
+                    TCC voltado para gerenciamento de arquivos em bibliotecas e busco constantemente
+                    aprimorar meus conhecimentos na área de TI.
+                </p>
+                <div class="hero-actions">
+                    <a href="#projetos" class="btn btn-primary">Ver projetos</a>
+                    <a href="#contato" class="btn btn-outline">Falar comigo</a>
+                </div>
+                <div class="hero-links">
+                    <a href="https://github.com/littlemagro5k" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://www.linkedin.com/in/" target="_blank" rel="noopener">LinkedIn</a>
+                    <a href="mailto:lucasmarques.curriculos@gmail.com">E-mail</a>
+                </div>
+            </div>
+            <div class="hero-avatar">
+                <div class="avatar-circle">LM</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="skills">
+        <div class="container">
+            <h3 class="section-title">Skills <span class="accent">&amp; Tecnologias</span></h3>
+            <p class="section-subtitle">Carregadas em tempo real do banco de dados SQL via API Java.</p>
+            <div id="skills-list" class="skills-grid">
+                <p class="loading">Carregando skills...</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt" id="projetos">
+        <div class="container">
+            <h3 class="section-title">Meus <span class="accent">Projetos</span></h3>
+            <p class="section-subtitle">Vindos diretamente da tabela "projects" do banco de dados.</p>
+            <div id="projects-list" class="projects-grid">
+                <p class="loading">Carregando projetos...</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="contato">
+        <div class="container">
+            <h3 class="section-title">Entre em <span class="accent">Contato</span></h3>
+            <p class="section-subtitle">Sua mensagem é salva diretamente no banco de dados SQL pelo backend Java.</p>
+
+            <form id="contact-form" class="contact-form">
+                <div class="form-row">
+                    <label for="name">Nome</label>
+                    <input type="text" id="name" name="name" required placeholder="Seu nome">
+                </div>
+                <div class="form-row">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" required placeholder="seu@email.com">
+                </div>
+                <div class="form-row">
+                    <label for="message">Mensagem</label>
+                    <textarea id="message" name="message" rows="5" required placeholder="Escreva sua mensagem..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Enviar mensagem</button>
+                <p id="form-feedback" class="form-feedback"></p>
+            </form>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; <span id="year"></span> Lucas Marques da Silva — Desenvolvido com Java, Spring Boot &amp; SQL.</p>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
