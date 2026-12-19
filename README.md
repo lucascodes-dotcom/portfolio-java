@@ -1,5 +1,9 @@
 # Portfólio — Lucas Marques da Silva
 
+> **Em desenvolvimento:** esta versão personalizada ainda não foi testada.
+> O banco H2 é persistente: editar `data.sql` não substitui registros já existentes. A configuração atual é para desenvolvimento local e precisa de revisão antes de publicar.
+
+
 Site de portfólio pessoal full stack:
 
 - **Backend:** Java 17 + Spring Boot (API REST)
