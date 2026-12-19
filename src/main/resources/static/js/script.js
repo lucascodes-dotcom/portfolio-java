@@ -50,33 +50,3 @@ fetch('/api/projects')
             '<p class="loading">Não foi possível carregar os projetos (API offline).</p>';
     });
 
-// Envia formulário de contato para a API Java, que grava no banco SQL
-document.getElementById('contact-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const feedback = document.getElementById('form-feedback');
-    feedback.textContent = 'Enviando...';
-    feedback.className = 'form-feedback';
-
-    const payload = {
-        name: document.getElementById('name').value,
-        email: document.getElementById('email').value,
-        message: document.getElementById('message').value
-    };
-
-    try {
-        const res = await fetch('/api/contact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) throw new Error('Falha no envio');
-
-        feedback.textContent = 'Mensagem enviada com sucesso! Obrigado pelo contato.';
-        feedback.className = 'form-feedback success';
-        e.target.reset();
-    } catch (err) {
-        feedback.textContent = 'Erro ao enviar mensagem. Tente novamente mais tarde.';
-        feedback.className = 'form-feedback error';
-    }
-});
