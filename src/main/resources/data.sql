@@ -21,3 +21,7 @@ SELECT * FROM (VALUES
     ('Portfólio pessoal', 'Projeto em andamento com Java, Spring Boot, H2 e interface web.', '', 3)
 ) AS tmp
 WHERE NOT EXISTS (SELECT 1 FROM projects);
+
+INSERT INTO projects (title, description, github_url, display_order)
+SELECT 'LogiSmart - PIM II', 'Programa acadêmico em C que simula o controle de entregas de uma empresa fictícia.', '', 4
+WHERE NOT EXISTS (SELECT 1 FROM projects WHERE title = 'LogiSmart - PIM II');
