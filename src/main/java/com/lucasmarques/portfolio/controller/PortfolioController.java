@@ -42,15 +42,4 @@ public class PortfolioController {
         return skillRepository.findAllByOrderByDisplayOrderAsc();
     }
 
-    // Recebe uma mensagem do formulário de contato e grava no banco SQL
-    @PostMapping("/contact")
-    public ResponseEntity<?> sendMessage(@Valid @RequestBody ContactMessage message) {
-        ContactMessage saved = contactMessageRepository.save(message);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(Map.of(
-                        "status", "ok",
-                        "message", "Mensagem recebida com sucesso!",
-                        "id", saved.getId()
-                ));
-    }
 }
