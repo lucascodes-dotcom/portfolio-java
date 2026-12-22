@@ -1,5 +1,21 @@
 # Portfólio de Lucas Marques da Silva
 
+[Abrir o portfólio](https://lucas-marques-dev.onrender.com/) · [Testar a biblioteca](https://leiasj-demo.onrender.com/login) · [LinkedIn](https://www.linkedin.com/in/lucas-marques-da-silva-0688523b3/)
+
+Estudo Análise e Desenvolvimento de Sistemas e trabalho com monitoramento de rotas. Nos projetos abaixo, exploro desde a análise de entregas até a criação de APIs. Os serviços gratuitos podem levar um pouco para abrir após um período de inatividade.
+
+## Projetos
+
+| [Biblioteca LeiaSJ](https://github.com/lucascodes-dotcom/biblioteca-leiasj) | [Central para TVs](https://github.com/lucascodes-dotcom/central-tvs-ssp40) |
+| --- | --- |
+| ![Catálogo de livros](src/main/resources/static/img/leiasj.webp) | ![Indicadores de entrega](src/main/resources/static/img/tv.webp) |
+| React, Flask e SQLite. Selecione **Testar como bibliotecário** no [login](https://leiasj-demo.onrender.com/login) para explorar empréstimos com dados fictícios. | HTML e JavaScript. Os painéis usam um CSV de demonstração com 84 rotas fictícias. |
+| **[Portfólio pessoal](https://lucas-marques-dev.onrender.com/)** | **[LogiSmart](https://github.com/lucascodes-dotcom/logismart-pim-c)** |
+| ![Portfólio de Lucas](src/main/resources/static/img/portfolio.webp) | ![Relatório no terminal](src/main/resources/static/img/logi.webp) |
+| Java, Spring Boot e H2. Pesquise projetos e amplie as imagens. | Programa em C para acompanhar entregas e comparar os resultados por rota. |
+
+## Como funciona o portfólio
+
 Aplicação em Java 17 e Spring Boot. A página consulta dois endpoints REST para montar os cartões dos projetos e a lista de tecnologias. A busca local aceita termos sem acento e filtra pelo título e pela descrição.
 
 ## Rodar localmente
