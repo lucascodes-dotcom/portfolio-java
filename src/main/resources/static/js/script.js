@@ -33,6 +33,15 @@ carregar('skills', 'skills-list', (skills, painel) => {
 
 const normalizar = valor => valor.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
+const imagens = new Map([
+    ['biblioteca-leiasj', ['leiasj', 'Catálogo de livros da LeiaSJ']],
+    ['central-tvs-ssp40', ['tv', 'Indicadores de entregas com dados fictícios']],
+    ['portfolio-java', ['portfolio', 'Página inicial do portfólio']],
+    ['logismart-pim-c', ['logi', 'Relatório do LogiSmart no terminal']]
+]);
+const dialogo = document.querySelector('dialog');
+dialogo.onclick = e => { if (e.target === dialogo) dialogo.close(); };
+
 function cartao(projeto) {
     const item = document.createElement('article');
     item.className = 'project-card';
@@ -40,7 +49,32 @@ function cartao(projeto) {
     titulo.textContent = projeto.title;
     const descricao = document.createElement('p');
     descricao.textContent = projeto.description;
-    item.append(titulo, descricao);
+    const slug = projeto.githubUrl?.split('/').filter(Boolean).pop();
+    if (imagens.has(slug)) {
+        const [arquivo, legenda] = imagens.get(slug);
+        const ampliar = document.createElement('button');
+        ampliar.className = 'preview';
+        ampliar.setAttribute('aria-label', 'Ampliar imagem de ' + projeto.title);
+        const imagem = new Image();
+        imagem.alt = legenda;
+        imagem.src = 'img/' + arquivo + '.webp';
+        ampliar.append(imagem);
+        ampliar.onclick = () => {
+            dialogo.querySelector('div').replaceChildren(imagem.cloneNode());
+            dialogo.showModal();
+        };
+        item.append(ampliar);
+    }
+    const links = document.createElement('div');
+    item.append(titulo, descricao, links);
+    if (slug === 'biblioteca-leiasj') {
+        const demo = document.createElement('a');
+        demo.href = 'https://leiasj-demo.onrender.com/login';
+        demo.textContent = 'Testar painel ↗';
+        demo.target = '_blank';
+        demo.rel = 'noopener';
+        links.append(demo);
+    }
     if (/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i.test(projeto.githubUrl)) {
         const link = document.createElement('a');
         link.href = projeto.githubUrl;
@@ -48,7 +82,7 @@ function cartao(projeto) {
         link.rel = 'noopener noreferrer';
         link.textContent = 'Ver no GitHub →';
         link.setAttribute('aria-label', 'Ver ' + projeto.title + ' no GitHub');
-        item.append(link);
+        links.append(link);
     }
     return item;
 }
