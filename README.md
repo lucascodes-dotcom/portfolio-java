@@ -14,6 +14,12 @@ Estudo Análise e Desenvolvimento de Sistemas e trabalho com monitoramento de ro
 | ![Portfólio de Lucas](src/main/resources/static/img/portfolio.webp) | ![Relatório no terminal](src/main/resources/static/img/logi.webp) |
 | Java, Spring Boot e H2. Pesquise projetos e amplie as imagens. | Programa em C para acompanhar entregas e comparar os resultados por rota. |
 
+### [Coletas NODOS](https://lucas-marques-dev.onrender.com/coletas/index.html)
+
+[![Painel com dados fictícios](src/main/resources/static/img/coletas.webp)](src/main/resources/static/coletas)
+
+O painel compara pacotes únicos e registros de insucesso por rota. A [documentação e o histórico das versões](src/main/resources/static/coletas) mostram como testar a importação e gerar os relatórios.
+
 ## Como funciona o portfólio
 
 Aplicação em Java 17 e Spring Boot. A página consulta dois endpoints REST para montar os cartões dos projetos e a lista de tecnologias. A busca local aceita termos sem acento e filtra pelo título e pela descrição.

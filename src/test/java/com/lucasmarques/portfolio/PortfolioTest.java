@@ -21,9 +21,10 @@ class PortfolioTest {
     @Sql("/data.sql")
     void recarregarDadosNaoDuplicaProjetos() throws Exception {
         var resposta = mvc.perform(get("/api/projects")).andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(4)))
+            .andExpect(jsonPath("$", hasSize(5)))
+            .andExpect(jsonPath("$[4].title").value("Coletas NODOS"))
             .andExpect(jsonPath("$[0].title").value("Biblioteca LeiaSJ"));
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             resposta.andExpect(jsonPath("$[" + i + "].githubUrl",
                 startsWith("https://github.com/lucascodes-dotcom/")));
         }

@@ -34,6 +34,7 @@ carregar('skills', 'skills-list', (skills, painel) => {
 const normalizar = valor => valor.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 const imagens = new Map([
+    ['coletas', ['coletas', 'Ranking de insucessos por unidade com dados fictícios']],
     ['biblioteca-leiasj', ['leiasj', 'Catálogo de livros da LeiaSJ']],
     ['central-tvs-ssp40', ['tv', 'Indicadores de entregas com dados fictícios']],
     ['portfolio-java', ['portfolio', 'Página inicial do portfólio']],
@@ -67,15 +68,15 @@ function cartao(projeto) {
     }
     const links = document.createElement('div');
     item.append(titulo, descricao, links);
-    if (slug === 'biblioteca-leiasj') {
+    if (slug === 'biblioteca-leiasj' || slug === 'coletas') {
         const demo = document.createElement('a');
-        demo.href = 'https://leiasj-demo.onrender.com/login';
+        demo.href = slug === 'coletas' ? '/coletas/index.html' : 'https://leiasj-demo.onrender.com/login';
         demo.textContent = 'Testar painel ↗';
         demo.target = '_blank';
         demo.rel = 'noopener';
         links.append(demo);
     }
-    if (/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i.test(projeto.githubUrl)) {
+    if (projeto.githubUrl === 'https://github.com/lucascodes-dotcom/portfolio-java/tree/main/src/main/resources/static/coletas' || /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i.test(projeto.githubUrl)) {
         const link = document.createElement('a');
         link.href = projeto.githubUrl;
         link.target = '_blank';

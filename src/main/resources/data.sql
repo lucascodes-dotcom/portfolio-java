@@ -40,3 +40,7 @@ WHERE NOT EXISTS (SELECT 1 FROM projects WHERE title = 'LogiSmart - PIM II');
 
 UPDATE projects SET github_url = 'https://github.com/lucascodes-dotcom/logismart-pim-c'
 WHERE title = 'LogiSmart - PIM II' AND COALESCE(TRIM(github_url), '') = '';
+
+INSERT INTO projects (title, description, github_url, display_order)
+SELECT 'Coletas NODOS', 'Painel em React e JavaScript para identificar falhas por rota e unidade. Diferencia pacotes únicos de tentativas e gera relatórios em PNG e texto para WhatsApp. Demo com dados fictícios.', 'https://github.com/lucascodes-dotcom/portfolio-java/tree/main/src/main/resources/static/coletas', 5
+WHERE NOT EXISTS (SELECT 1 FROM projects WHERE title = 'Coletas NODOS');
