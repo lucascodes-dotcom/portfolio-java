@@ -869,11 +869,11 @@ function streetKey(s){
  let v=key(s).replace(/^(rua|r|av|avenida|alameda|al) /,'').replace(/\bdr\b/g,'doutor').replace(/\brev\b/g,'reverendo').replace(/\beng\b/g,'engenheiro').replace(/^model 30\b/,'modelo 30');
  return v.match(/^(.+?\s\d+)(?:\s|$)/)?.[1]||''
 }
-for(const p of places)p.kind=nodeType(p.code);
+for(const p of places){p.kind=nodeType(p.code);p.name=p.code}
 const codeIndex=new Map(places.map(p=>[p.code,p])),streetIndex=new Map(group(places,p=>streetKey(p.address)));
 const stopRef=r=>JSON.stringify([r.data,r.rota,r.parada,key(r.endereco)]);
 function inReport(r,links={}){return locate(r,links).kind!=='Revisar'}
-const directory=places.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')||a.code.localeCompare(b.code));
+const directory=places.slice().sort((a,b)=>a.code.localeCompare(b.code));
 const modelo=codeIndex.get('BRDDEMO03');
 function nodeType(code){return /^BRD[A-Z0-9]+$/.test(code)?'DC':/^BRN[A-Z0-9]+$/.test(code)?'NEX':''}
 function sourceCode(r){
@@ -891,7 +891,7 @@ function modeloPicker(rows,state,update){
  const n=rows.filter(isModeloFailure).length;
  if(!n)return null;
  const code=state.links?.[modeloKey]||'both';
- return div('panel row between',div('',div('eyebrow','BRDDEMO03 / BRNDEMO03 · 14/04/2026'),el('strong',null,'Rota 70001 · Parada 3 · '+n+(n===1?' insucesso':' insucessos')),div('muted','A seleção vale apenas para estes IDs e fica salva neste navegador.')),field('Unidade dos insucessos',select(code,v=>update({links:{...state.links,[modeloKey]:v}}),[['both','Sem código confirmado'],['BRDDEMO03','DC · BRDDEMO03'],['BRNDEMO03','NEX · BRNDEMO03']])))
+ return div('panel row between',div('',div('eyebrow','DC · BRDDEMO03 / NEX · BRNDEMO03 · 14/04/2026'),el('strong',null,'Rota 70001 · Parada 3 · '+n+(n===1?' insucesso':' insucessos')),div('muted','A seleção vale apenas para estes IDs e fica salva neste navegador.')),field('Unidade dos insucessos',select(code,v=>update({links:{...state.links,[modeloKey]:v}}),[['both','Sem código confirmado'],['BRDDEMO03','DC · BRDDEMO03'],['BRNDEMO03','NEX · BRNDEMO03']])))
 }
 function locate(r,links={}){
  const code=sourceCode(r),addr=streetKey(r.endereco);
@@ -900,7 +900,7 @@ function locate(r,links={}){
  if(codeIndex.has(manual))return codeIndex.get(manual);
  if(clean(r.codigo)||[r.motivo,r.endereco].some(x=>/^(?:(?:coleta |unidade |no |place |nex |dc )+)?nao (?:foi )?encontrad[oa]$/.test(key(x))))return {kind:'Revisar',code:'Código a conferir',name:r.endereco||'Sem endereço'};
  const found=addr?streetIndex.get(addr)||[]:[];
- return found.length===1?found[0]:{kind:'Revisar',code:found.length?'Ambíguo':'Sem cadastro',name:found.length?[...new Set(found.map(p=>p.name))].join(' / '):r.endereco||'Endereço ausente'}
+ return found.length===1?found[0]:{kind:'Revisar',code:found.length?'Ambíguo':'Sem cadastro',name:found.length?[...new Set(found.map(typedUnit))].join(' / '):r.endereco||'Endereço ausente'}
 }
 function rankLocations(rows,links={}){
  const wrap=rows.map(r=>({r,p:locate(r,links)}));
@@ -922,14 +922,14 @@ function UnitTotals({units,links,update,F}){
  const uniq=new Set(list.flatMap(x=>x.rs.filter(r=>effective(r)==='Falha').map(r=>r.shipment))).size;
  return el('section',{className:'panel stack',id:'consolidado'},
  div('row between',el('h3',null,'Conferência dos endereços · Totais por unidade'),txt('accent',list.length+' de '+units.length+' unidades e endereços')),
- div('row',field('Buscar',input(q,setQ,{placeholder:'Rua, nome ou código'})),field('Tipo de unidade',select(kind,setKind,[['','Todos'],['DC','DC'],['NEX','NEX'],['Revisar',missingNode]])),field('Mínimo de falhas',input(min,setMin,{type:'number',min:0,step:1,style:{width:'120px'}})),btn('Só com falhas',()=>setMin('1')),btn('Limpar filtros',()=>{setMin('0');setQ('');setKind('');setSelected('')})),
+ div('row',field('Buscar',input(q,setQ,{placeholder:'Rua ou código'})),field('Tipo de unidade',select(kind,setKind,[['','Todos'],['DC','DC'],['NEX','NEX'],['Revisar',missingNode]])),field('Mínimo de falhas',input(min,setMin,{type:'number',min:0,step:1,style:{width:'120px'}})),btn('Só com falhas',()=>setMin('1')),btn('Limpar filtros',()=>{setMin('0');setQ('');setKind('');setSelected('')})),
  div('row between',el('strong',null,fmt(fail)+' falhas em '+fmt(total)+' registros · '+pp(pct(fail,total))),txt('muted',fmt(uniq)+' IDs distintos com falha')),
  div('muted','Ordenado por total de falhas. Cada ocorrência em uma rota conta uma vez. A taxa considera todos os registros da unidade. Use Detalhes para conferir as paradas.'),
- list.length?table(['Endereço','Unidade','Registros','Falhas','IDs com falha','Taxa','Rotas e paradas'],list.map(x=>tr([x.rs[0].endereco||x.address||'Sem endereço',div('',txt(x.kind==='Revisar'?'warn':'accent',x.kind==='Revisar'?missingNode:x.kind+' · '+x.code),div('muted',x.kind==='Revisar'?x.code:x.name)),x.total,div('num',el('strong',{className:x.f?'bad':'muted'},fmt(x.f))),x.unique,pp(x.rate),btn(selected===x.id?'Ocultar':'Detalhes',()=>setSelected(selected===x.id?'':x.id))],{key:x.id}))):empty('Nenhuma unidade corresponde aos filtros.'),
+ list.length?table(['Endereço','Unidade','Registros','Falhas','IDs com falha','Taxa','Rotas e paradas'],list.map(x=>tr([x.rs[0].endereco||x.address||'Sem endereço',div('',txt(x.kind==='Revisar'?'warn':'accent',x.kind==='Revisar'?missingNode:x.kind+' · '+x.code),x.kind==='Revisar'&&div('muted',x.code)),x.total,div('num',el('strong',{className:x.f?'bad':'muted'},fmt(x.f))),x.unique,pp(x.rate),btn(selected===x.id?'Ocultar':'Detalhes',()=>setSelected(selected===x.id?'':x.id))],{key:x.id}))):empty('Nenhuma unidade corresponde aos filtros.'),
  selectedUnit&&panel('Rotas e paradas · '+(selectedUnit.kind==='Revisar'?selectedUnit.rs[0].endereco:selectedUnit.code),
  table(['Data','Rota','Parada','Transportadora','Registros','Falhas','Identificação da parada'],group(selectedUnit.rs,r=>JSON.stringify([stopRef(r),r.codigo||'',isModeloFailure(r)])).map(([id,rs])=>{
  const r=rs[0],k=stopRef(r),z=stats(rs);
- return tr([dayfmt(r.data),r.rota,r.parada,r.transportadora,z.total,z.f,isModeloFailure(r)?'Seletor de unidade acima':codeIndex.has(clean(r.codigo).toUpperCase())?'Código da planilha · '+r.codigo:select(links[k]||'',v=>{update({links:{...links,[k]:v}});F('')},[['','Automático · '+locate(r,{}).code],...places.map(t=>[t.code,t.kind+' · '+t.code+' · '+t.name])])],{key:id})
+ return tr([dayfmt(r.data),r.rota,r.parada,r.transportadora,z.total,z.f,isModeloFailure(r)?'Seletor de unidade acima':codeIndex.has(clean(r.codigo).toUpperCase())?'Código da planilha · '+r.codigo:select(links[k]||'',v=>{update({links:{...links,[k]:v}});F('')},[['','Automático · '+(locate(r,{}).kind==='Revisar'?locate(r,{}).code:typedUnit(locate(r,{})))],...places.map(t=>[t.code,typedUnit(t)])])],{key:id})
  }))))
 }
 function Leaders({state,update,notify,setPage}){
@@ -942,10 +942,11 @@ function Leaders({state,update,notify,setPage}){
  const pick=[...units,...carriers].find(x=>x.id===focus);
  const label=day==='*'?'Todo o período':dayfmt(day);
  function choose(x){F(x.id);setTimeout(()=>document.getElementById('drill')?.scrollIntoView({behavior:'smooth',block:'center'}),50)}
- function board(title,list,color,compact=false){
+ function displayUnit(x){return ['DC','NEX'].includes(x.kind)?typedUnit(x):x.name}
+ function board(title,list,color){
  const top=list.filter(x=>x.f),max=top[0]?.f||1;const extra=list.filter(x=>!x.f);
  return div('panel boards',div('row between',el('h3',null,title),txt('count',sum(list)+' falhas')),
- top.length?top.map((x,i)=>el('button',{key:x.id,className:'unit',onClick:()=>choose(x)},div('row between',el('b',null,(i+1)+'. '+(compact?typedUnit(x):x.name)),el('strong',{style:{color}},fmt(x.f))),div('meter',el('i',{style:{backgroundColor:color,width:pct(x.f,max)+'%'}})),div('row between',txt('muted',(compact?'':x.code+' · ')+x.unique+(x.unique===1?' ID com falha':' IDs com falha')),txt('muted',x.f+' / '+x.total+' · '+pp(x.rate))),div('why',x.reason))):div('muted',list.length?'Sem falhas neste recorte.':'Sem registros identificados neste recorte.'),extra.length&&['DCs','NEXs'].includes(title)&&div('footer','Sem falhas no período · '+extra.map(x=>(compact?typedUnit(x):x.name)+' ('+x.total+')').join(', ')))
+ top.length?top.map((x,i)=>el('button',{key:x.id,className:'unit',onClick:()=>choose(x)},div('row between',el('b',null,(i+1)+'. '+displayUnit(x)),el('strong',{style:{color}},fmt(x.f))),div('meter',el('i',{style:{backgroundColor:color,width:pct(x.f,max)+'%'}})),div('row between',txt('muted',(['DC','NEX'].includes(x.kind)?'':x.code+' · ')+x.unique+(x.unique===1?' ID com falha':' IDs com falha')),txt('muted',x.f+' / '+x.total+' · '+pp(x.rate))),div('why',x.reason))):div('muted',list.length?'Sem falhas neste recorte.':'Sem registros identificados neste recorte.'),extra.length&&['DCs','NEXs'].includes(title)&&div('footer','Sem falhas no período · '+extra.map(x=>displayUnit(x)+' ('+x.total+')').join(', ')))
  }
  function renderOverview(rows,output){
  const {units,carriers,dc,nex,pending}=rankLocations(rows,links),s=stats(rows);
@@ -953,8 +954,8 @@ function Leaders({state,update,notify,setPage}){
  return  el('section',{id:output?'leader-png':'overview-all',className:'report leaders'},
  div('report-heading',div('',div('eyebrow',(state.site||'DEMO')+' · DADOS FICTÍCIOS'),el('h2',null,'DCs e NEXs · '+label)),txt('muted',carrier||'Todas as transportadoras')),
  div('summaryCards',...[[fmt(s.f),'Falhas nas rotas',s.total+' registros · '+pp(s.rate),'bad'],[fmt(new Set(rows.filter(r=>effective(r)==='Falha').map(r=>r.shipment)).size),'IDs com falha','Sem repetir o mesmo ID','accent'],[fmt(sum(dc)+sum(nex)),'Falhas identificadas',sum(dc)+' DC · '+sum(nex)+' NEX','good'],output?[fmt(s.total),'Registros','Unidades identificadas','accent']:[fmt(sum(pending)),missingNode,'Falhas em '+sum(pending,'total')+' registros a revisar','warn']].map(([n,l,sub,c])=>div('kpi',div('label',l),div('value '+c,n),div('muted',sub)))),
- div('leadbox',div('eyebrow',lead.length>1?'Empate em volume de falhas':'Maior volume entre as unidades identificadas'),el('h2',null,first?lead.map(x=>output?typedUnit(x):x.name+' · '+x.code).join(' / '):'Nenhuma falha identificada'),first&&div('',first.f+' falhas'+(lead.length>1?' por unidade': ' em '+first.total+' registros · '+pp(first.rate)+' de insucesso · '+pp(pct(first.f,s.f))+' das falhas do recorte'))),
- div('grid2',board('DCs',dc,'#54dcce',output),board('NEXs',nex,'#bba4ff',output)),
+ div('leadbox',div('eyebrow',lead.length>1?'Empate em volume de falhas':'Maior volume entre as unidades identificadas'),el('h2',null,first?lead.map(typedUnit).join(' / '):'Nenhuma falha identificada'),first&&div('',first.f+' falhas'+(lead.length>1?' por unidade': ' em '+first.total+' registros · '+pp(first.rate)+' de insucesso · '+pp(pct(first.f,s.f))+' das falhas do recorte'))),
+ div('grid2',board('DCs',dc,'#54dcce'),board('NEXs',nex,'#bba4ff')),
  div(output?'':'grid2',board('Transportadoras',carriers,'#7abaff'),!output&&board(missingNode,pending,'#ffc267')),
  div('footer',output?'Somente unidades identificadas · Falhas por ocorrência nas rotas.':(sum(pending)?'Ranking parcial. ':'')+'Ranking por quantidade de falhas nas rotas. O mesmo ID em duas rotas conta uma vez em cada uma. A taxa usa os registros da própria unidade. Pendências sem motivo ficam fora das falhas.'));
  }
@@ -965,11 +966,11 @@ function Leaders({state,update,notify,setPage}){
  div('row',field('Data',select(day,v=>{D(v);C('');F('')},[['*','Todo o período'],...days.map(d=>[d,dayfmt(d)])])),field('Transportadora',select(carrier,v=>{C(v);F('')},[['','Todas'],...[...new Set(base.map(r=>r.transportadora).filter(Boolean))].sort()]))),
  modeloPicker(rows,state,update),renderOverview(rows,false),
  el('div',{style:{display:'none'}},renderOverview(visible,true)),
- pick&&el('div',{className:'panel',id:'drill'},div('row between',el('h3',null,pick.name+' · '+pick.f+' falhas'),btn('Fechar',()=>F(''))),table(['Data','Transportadora','Rota','Parada','Endereço','ID','Motivo'],pick.rs.filter(r=>effective(r)==='Falha').map(r=>tr([dayfmt(r.data),r.transportadora,r.rota,r.parada,r.endereco,r.shipment,r.motivo||'Sem motivo'])))),
+ pick&&el('div',{className:'panel',id:'drill'},div('row between',el('h3',null,displayUnit(pick)+' · '+pick.f+' falhas'),btn('Fechar',()=>F(''))),table(['Data','Transportadora','Rota','Parada','Endereço','ID','Motivo'],pick.rs.filter(r=>effective(r)==='Falha').map(r=>tr([dayfmt(r.data),r.transportadora,r.rota,r.parada,r.endereco,r.shipment,r.motivo||'Sem motivo'])))),
  el(UnitTotals,{units:totals,links,update,F}),
- panel('Cadastro de Places · '+directory.length+' unidades',div('row between',div('muted','10 códigos · BRD = DC · BRN = NEX · Endereços compartilhados separados por código'),input(query,Q,{placeholder:'Buscar nome, endereço ou código'})),table(['Tipo','Código','Place','Endereço','Registros','Falhas'],filtered.map(x=>{const a=totals.find(y=>y.code===x.code);return tr([tag(x.kind),x.code,x.name,x.address,a?.total||0,a?.f||0])}))))
+ panel('Cadastro de NODOs · '+directory.length+' unidades',div('row between',div('muted','10 códigos · BRD = DC · BRN = NEX · Endereços compartilhados separados por código'),input(query,Q,{placeholder:'Buscar endereço ou código'})),table(['Tipo','Código','Endereço','Registros','Falhas'],filtered.map(x=>{const a=totals.find(y=>y.code===x.code);return tr([tag(x.kind),x.code,x.address,a?.total||0,a?.f||0])}))))
 }
 
-function App(){let [state,setState]=useState(()=>({maps:{},types:{},choice:'Detectar',...initial,rows:Array.isArray(initial.rows)?initial.rows.filter(validRecord):[]})),[page,setPage]=useState('leaders'),[message,setMessage]=useState(null),[storageOK,setStorageOK]=useState(true);function update(patch){setState(s=>({...s,...patch}))}function notify(text,error=false){setMessage({text,error});window.scrollTo({top:0,behavior:'smooth'})}useEffect(()=>{try{localStorage.setItem('demo-places-v2',JSON.stringify(state));setStorageOK(true)}catch{setStorageOK(false)}},[state]);let tabs=[['leaders','DCs e NEXs'],['import','Importar'],['report','Report do dia'],['analysis','Análise'],['addresses','Endereços críticos']];return el(React.Fragment,null,el('header',null,div('wrap',div('brand',div('logo','↗'),div('',div('eyebrow','DEMO · DADOS FICTÍCIOS'),el('h1',null,'Painel de Coletas'))),div('row',tag('DC'),tag('NEX'),txt('muted',fmt(state.rows.length)+' registros · '+(storageOK?'Base local':'Não salvo'))),el('nav',null,tabs.map(([p,l])=>btn(l,()=>{setPage(p);setMessage(null)},page===p?'active':''))))),el('main',{className:'wrap'},!storageOK&&div('alert error','O navegador bloqueou o armazenamento ou a cota foi excedida. Baixe um backup antes de fechar.'),message&&div('alert '+(message.error?'error':''),div('row between',txt('',message.text),btn('×',()=>setMessage(null),'',{title:'Fechar aviso'}))),el('div',{key:'import-view',style:{display:page==='import'?'block':'none'}},el(ImportView,{state,update,notify,setPage})),page==='leaders'&&el(Leaders,{state,update,notify,setPage}),page==='report'&&el(ReportView,{key:"report-view",state,update,notify,setPage}),page==='analysis'&&el(AnalysisView,{key:"analysis-view",state,notify,setPage}),page==='addresses'&&el(AddressView,{key:'address-view',state,notify,setPage}),div('footer','Painel local · Sem integração com Google Planilhas · Nenhum envio automático · Versão 3.1')))}
+function App(){let [state,setState]=useState(()=>({maps:{},types:{},choice:'Detectar',...initial,rows:Array.isArray(initial.rows)?initial.rows.filter(validRecord):[]})),[page,setPage]=useState('leaders'),[message,setMessage]=useState(null),[storageOK,setStorageOK]=useState(true);function update(patch){setState(s=>({...s,...patch}))}function notify(text,error=false){setMessage({text,error});window.scrollTo({top:0,behavior:'smooth'})}useEffect(()=>{try{localStorage.setItem('demo-places-v2',JSON.stringify(state));setStorageOK(true)}catch{setStorageOK(false)}},[state]);let tabs=[['leaders','DCs e NEXs'],['import','Importar'],['report','Report do dia'],['analysis','Análise'],['addresses','Endereços críticos']];return el(React.Fragment,null,el('header',null,div('wrap',div('brand',div('logo','↗'),div('',div('eyebrow','DEMO · DADOS FICTÍCIOS'),el('h1',null,'Painel de Coletas'))),div('row',tag('DC'),tag('NEX'),txt('muted',fmt(state.rows.length)+' registros · '+(storageOK?'Base local':'Não salvo'))),el('nav',null,tabs.map(([p,l])=>btn(l,()=>{setPage(p);setMessage(null)},page===p?'active':''))))),el('main',{className:'wrap'},!storageOK&&div('alert error','O navegador bloqueou o armazenamento ou a cota foi excedida. Baixe um backup antes de fechar.'),message&&div('alert '+(message.error?'error':''),div('row between',txt('',message.text),btn('×',()=>setMessage(null),'',{title:'Fechar aviso'}))),el('div',{key:'import-view',style:{display:page==='import'?'block':'none'}},el(ImportView,{state,update,notify,setPage})),page==='leaders'&&el(Leaders,{state,update,notify,setPage}),page==='report'&&el(ReportView,{key:"report-view",state,update,notify,setPage}),page==='analysis'&&el(AnalysisView,{key:"analysis-view",state,notify,setPage}),page==='addresses'&&el(AddressView,{key:'address-view',state,notify,setPage}),div('footer','Painel local · Sem integração com Google Planilhas · Nenhum envio automático · Versão 3.2')))}
 ReactDOM.createRoot(document.getElementById('root')).render(el(App));
 </script></body></html>
