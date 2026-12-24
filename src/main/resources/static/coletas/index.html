@@ -831,7 +831,7 @@ function reportText(rows,day,site,show=false,links={}){
   for(const [stop,items] of group(rs,r=>clean(r.parada)).sort((a,b)=>a[0].localeCompare(b[0],'pt-BR',{numeric:true}))){
    for(const [,atAddress] of group(items,x=>locate(x,links).code)){
     const unit=locate(atAddress[0],links);
-    out.push('📍 '+(stop?'Parada '+stop:'Parada não informada')+' — '+unit.code);
+    out.push('📍 '+(stop?'Parada '+stop:'Parada não informada')+' — '+(unit.kind==='DC + NEX'?'DC + NEX · ':'')+unit.code);
    const batches=group(atAddress,r=>effective(r)==='Falha'?key(r.motivo):null).sort((a,b)=>Number(a[0]===null)-Number(b[0]===null));
    for(const [reasonKey,batch] of batches){
     const label=reasonKey===null?'⏳ '+(batch.length===1?'Pendente':'Pendentes'):'❌ '+(batch[0].motivo||'Falha sem motivo informado');
@@ -871,18 +871,18 @@ const stopRef=r=>JSON.stringify([r.data,r.rota,r.parada,key(r.endereco)]);
 function inReport(r,links={}){return locate(r,links).kind!=='Revisar'}
 const modelo={kind:'DC + NEX',code:'BRDDEMO03 / BRNDEMO03',name:'MODELO',address:'Avenida Modelo 30'};
 const modeloFailures=new Set(['901403000','901403001','901403002','901403003','901403004','901403005']);
-const modeloKey='modelo-20260414-70001-3-falhas';
+const modeloKey='shared-modelo-20260414-70001-3-falhas';
 function isModeloFailure(r){
  return r.data==='2026-04-14'&&clean(r.rota)==='70001'&&clean(r.parada)==='3'&&effective(r)==='Falha'&&modeloFailures.has(clean(r.shipment))&&(streetKey(r.endereco)===streetKey(modelo.address)||['BRDDEMO03','BRNDEMO03'].includes(clean(r.codigo).toUpperCase()));
 }
 function modeloPicker(rows,state,update){
  const n=rows.filter(isModeloFailure).length;
  if(!n)return null;
- const code=state.links?.[modeloKey]==='BRNDEMO03'?'BRNDEMO03':'BRDDEMO03';
- return div('panel row between',div('',div('eyebrow','BRDDEMO03 / BRNDEMO03 · 14/04/2026'),el('strong',null,'Rota 70001 · Parada 3 · '+n+(n===1?' insucesso':' insucessos')),div('muted','A seleção vale apenas para estes IDs e fica salva neste navegador.')),field('Unidade dos insucessos',select(code,v=>update({links:{...state.links,[modeloKey]:v}}),[['BRDDEMO03','DC · BRDDEMO03'],['BRNDEMO03','NEX · BRNDEMO03']])))
+ const code=state.links?.[modeloKey]||'both';
+ return div('panel row between',div('',div('eyebrow','BRDDEMO03 / BRNDEMO03 · 14/04/2026'),el('strong',null,'Rota 70001 · Parada 3 · '+n+(n===1?' insucesso':' insucessos')),div('muted','A seleção vale apenas para estes IDs e fica salva neste navegador.')),field('Unidade dos insucessos',select(code,v=>update({links:{...state.links,[modeloKey]:v}}),[['both','DC + NEX · BRDDEMO03 / BRNDEMO03'],['BRDDEMO03','DC · BRDDEMO03'],['BRNDEMO03','NEX · BRNDEMO03']])))
 }
 function locate(r,links={}){
- if(isModeloFailure(r))return codeIndex.get(links[modeloKey]==='BRNDEMO03'?'BRNDEMO03':'BRDDEMO03');
+ if(isModeloFailure(r))return codeIndex.get(links[modeloKey])||modelo;
  const code=clean(r.codigo).toUpperCase(),addr=streetKey(r.endereco);
  if(codeIndex.has(code))return codeIndex.get(code);
  if(code==='BRDDEMO03 / BRNDEMO03'||code==='BRNDEMO03 / BRDDEMO03')return modelo;
@@ -943,6 +943,6 @@ function Leaders({state,update,notify,setPage}){
  panel('Cadastro de Places · '+places.length,div('row between',div('muted','12 DCs e 16 NEXs · A linha compartilhada da MODELO reúne registros sem código específico.'),input(query,Q,{placeholder:'Buscar nome, endereço ou código'})),table(['Tipo','Código','Place','Endereço','Registros','Falhas'],filtered.map(x=>{const a=units.find(y=>y.code===x.code);return tr([tag(x.kind),x.code,x.name,x.address,a?.total||0,a?.f||0])}))))
 }
 
-function App(){let [state,setState]=useState(()=>({maps:{},types:{},choice:'Detectar',...initial,rows:Array.isArray(initial.rows)?initial.rows.filter(validRecord):[]})),[page,setPage]=useState('leaders'),[message,setMessage]=useState(null),[storageOK,setStorageOK]=useState(true);function update(patch){setState(s=>({...s,...patch}))}function notify(text,error=false){setMessage({text,error});window.scrollTo({top:0,behavior:'smooth'})}useEffect(()=>{try{localStorage.setItem('demo-places-v2',JSON.stringify(state));setStorageOK(true)}catch{setStorageOK(false)}},[state]);let tabs=[['leaders','DCs e NEXs'],['import','Importar'],['report','Report do dia'],['analysis','Análise'],['addresses','Endereços críticos']];return el(React.Fragment,null,el('header',null,div('wrap',div('brand',div('logo','↗'),div('',div('eyebrow','DEMO · DADOS FICTÍCIOS'),el('h1',null,'Painel de Coletas'))),div('row',tag('DC'),tag('NEX'),txt('muted',fmt(state.rows.length)+' registros · '+(storageOK?'Base local':'Não salvo'))),el('nav',null,tabs.map(([p,l])=>btn(l,()=>{setPage(p);setMessage(null)},page===p?'active':''))))),el('main',{className:'wrap'},!storageOK&&div('alert error','O navegador bloqueou o armazenamento ou a cota foi excedida. Baixe um backup antes de fechar.'),message&&div('alert '+(message.error?'error':''),div('row between',txt('',message.text),btn('×',()=>setMessage(null),'',{title:'Fechar aviso'}))),el('div',{key:'import-view',style:{display:page==='import'?'block':'none'}},el(ImportView,{state,update,notify,setPage})),page==='leaders'&&el(Leaders,{state,update,notify,setPage}),page==='report'&&el(ReportView,{key:"report-view",state,update,notify,setPage}),page==='analysis'&&el(AnalysisView,{key:"analysis-view",state,notify,setPage}),page==='addresses'&&el(AddressView,{key:'address-view',state,notify,setPage}),div('footer','Painel local · Sem integração com Google Planilhas · Nenhum envio automático · Versão 2.6')))}
+function App(){let [state,setState]=useState(()=>({maps:{},types:{},choice:'Detectar',...initial,rows:Array.isArray(initial.rows)?initial.rows.filter(validRecord):[]})),[page,setPage]=useState('leaders'),[message,setMessage]=useState(null),[storageOK,setStorageOK]=useState(true);function update(patch){setState(s=>({...s,...patch}))}function notify(text,error=false){setMessage({text,error});window.scrollTo({top:0,behavior:'smooth'})}useEffect(()=>{try{localStorage.setItem('demo-places-v2',JSON.stringify(state));setStorageOK(true)}catch{setStorageOK(false)}},[state]);let tabs=[['leaders','DCs e NEXs'],['import','Importar'],['report','Report do dia'],['analysis','Análise'],['addresses','Endereços críticos']];return el(React.Fragment,null,el('header',null,div('wrap',div('brand',div('logo','↗'),div('',div('eyebrow','DEMO · DADOS FICTÍCIOS'),el('h1',null,'Painel de Coletas'))),div('row',tag('DC'),tag('NEX'),txt('muted',fmt(state.rows.length)+' registros · '+(storageOK?'Base local':'Não salvo'))),el('nav',null,tabs.map(([p,l])=>btn(l,()=>{setPage(p);setMessage(null)},page===p?'active':''))))),el('main',{className:'wrap'},!storageOK&&div('alert error','O navegador bloqueou o armazenamento ou a cota foi excedida. Baixe um backup antes de fechar.'),message&&div('alert '+(message.error?'error':''),div('row between',txt('',message.text),btn('×',()=>setMessage(null),'',{title:'Fechar aviso'}))),el('div',{key:'import-view',style:{display:page==='import'?'block':'none'}},el(ImportView,{state,update,notify,setPage})),page==='leaders'&&el(Leaders,{state,update,notify,setPage}),page==='report'&&el(ReportView,{key:"report-view",state,update,notify,setPage}),page==='analysis'&&el(AnalysisView,{key:"analysis-view",state,notify,setPage}),page==='addresses'&&el(AddressView,{key:'address-view',state,notify,setPage}),div('footer','Painel local · Sem integração com Google Planilhas · Nenhum envio automático · Versão 2.7')))}
 ReactDOM.createRoot(document.getElementById('root')).render(el(App));
 </script></body></html>
